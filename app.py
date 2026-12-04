@@ -4,12 +4,11 @@ import pandas as pd # type: ignore
 app = Flask(__name__)
 
 print("--- LOADING APP.PY ---")
-# Load the raw data for quality checks
+# 1. Load the Parquet files (much smaller and faster for Render)
 raw_awards = pd.read_parquet("awards.parquet")
-# ... a few lines down ...
+raw_awards["amount_zar"] = pd.to_numeric(raw_awards["amount_zar"], errors="coerce")
+
 df = pd.read_parquet("tenders.parquet")
-# Load the main tenders dataset
-df = pd.read_csv("tenders.csv")
 df = df.fillna("Not specified")
 df["closing_date"] = pd.to_datetime(df["closing_date"], errors="coerce").dt.strftime('%d %b %Y').fillna("Not specified")
 
@@ -69,15 +68,11 @@ def index():
 
 @app.route("/quality")
 def quality():
-    # 1. Calculate duplicate impact
     raw_total = raw_awards["amount_zar"].sum()
-    # Drop duplicates based on ocid
     clean_awards = raw_awards.drop_duplicates(subset=["ocid"], keep="first")
-    clean_awards = clean_awards[clean_awards["amount_zar"] >= 1000] # Remove < R1000
+    clean_awards = clean_awards[clean_awards["amount_zar"] >= 1000] 
     clean_total = clean_awards["amount_zar"].sum()
     
-    # 2. Find the largest 5 suspicious awards (just an example logic)
-    # We'll just take the top 5 largest awards for the user to verify
     top_suspicious = clean_awards.nlargest(5, "amount_zar")[["buyer", "supplier", "amount_zar", "ocid"]].to_dict(orient="records")
 
     quality_data = {
