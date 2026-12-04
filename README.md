@@ -2,6 +2,8 @@
 
 A data pipeline and web dashboard designed to analyze public procurement data from the South African National Treasury's eTenders portal. 
 
+**[Click here to view the live dashboard](https://follow-the-money-yb3v.sonrender.com)**
+
 ## The Problem
 South Africa publishes massive amounts of public spending data, but it is often locked in messy JSON files and official portals that are difficult for normal citizens or journalists to read. Furthermore, a massive amount of data is missing or delayed (for example, the Free State dataset for Jan–Jul 2026 has a 0% published award rate, meaning we can see what was tendered, but not who won).
 
