@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Quality - SA Procurement</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; margin-bottom: 10px; }
+        
+        /* Navigation */
+        .nav { text-align: center; margin-bottom: 20px; }
+        .nav a { margin: 0 15px; text-decoration: none; font-weight: bold; color: #4e73df; }
+        .nav a:hover { text-decoration: underline; }
+        
+        .warning { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #f5c6cb; }
+        .stats { display: flex; justify-content: space-around; margin-bottom: 20px; }
+        .stat-box { background: #e9ecef; padding: 15px; border-radius: 5px; text-align: center; width: 30%; }
+        .stat-box h3 { margin: 0; color: #555; font-size: 14px; }
+        .stat-box p { margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #333; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #e74a3b; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Data Quality & Red Flags</h1>
+        
+        <!-- Navigation -->
+        <div class="nav">
+            <a href="/">Dashboard</a>
+            <a href="/quality">Data Quality & Red Flags</a>
+        </div>
+
+        <div class="warning">
+            <strong>Why this matters:</strong> Government data is messy. Before trusting the numbers on the dashboard, it is crucial to understand how duplicates, placeholder amounts (like R0), and missing data impact the totals. This page exposes the raw reality of the eTenders portal.
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <h3>Raw Total (With Duplicates)</h3>
+                <p>R {{ data.raw_total }}</p>
+            </div>
+            <div class="stat-box">
+                <h3>Cleaned Total (Deduplicated)</h3>
+                <p>R {{ data.clean_total }}</p>
+            </div>
+            <div class="stat-box">
+                <h3>Double-Counted Value Removed</h3>
+                <p>R {{ data.saved_amount }}</p>
+            </div>
+        </div>
+
+        <h2>Largest Awards to Verify</h2>
+        <p>The following awards are massive. They might be legitimate multi-year contracts, or they might be data-entry errors (e.g., extra zeros). Always click through to the official eTenders link to verify.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Buyer</th>
+                    <th>Supplier</th>
+                    <th>Amount (ZAR)</th>
+                    <th>Verify Link</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data.top_suspicious %}
+                <tr>
+                    <td>{{ row.buyer }}</td>
+                    <td>{{ row.supplier }}</td>
+                    <td>R {{ "{:,.0f}".format(row.amount_zar) }}</td>
+                    <td>
+                        <a href="https://www.etenders.gov.za/Home/opportunities?id={{ row.ocid.split('-')[-1] }}" target="_blank">Check on eTenders</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

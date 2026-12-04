@@ -1,9 +1,14 @@
-from flask import Flask, render_template, request # type: ignore
-import pandas as pd # type: ignore
+from flask import Flask, render_template, request
+import pandas as pd
 
 app = Flask(__name__)
 
 print("--- LOADING APP.PY ---")
+# Load the raw data for quality checks
+raw_awards = pd.read_csv("awards.csv")
+raw_awards["amount_zar"] = pd.to_numeric(raw_awards["amount_zar"], errors="coerce")
+
+# Load the main tenders dataset
 df = pd.read_csv("tenders.csv")
 df = df.fillna("Not specified")
 df["closing_date"] = pd.to_datetime(df["closing_date"], errors="coerce").dt.strftime('%d %b %Y').fillna("Not specified")
@@ -61,6 +66,29 @@ def index():
     }
 
     return render_template("index.html", data=dashboard_data)
+
+@app.route("/quality")
+def quality():
+    # 1. Calculate duplicate impact
+    raw_total = raw_awards["amount_zar"].sum()
+    # Drop duplicates based on ocid
+    clean_awards = raw_awards.drop_duplicates(subset=["ocid"], keep="first")
+    clean_awards = clean_awards[clean_awards["amount_zar"] >= 1000] # Remove < R1000
+    clean_total = clean_awards["amount_zar"].sum()
+    
+    # 2. Find the largest 5 suspicious awards (just an example logic)
+    # We'll just take the top 5 largest awards for the user to verify
+    top_suspicious = clean_awards.nlargest(5, "amount_zar")[["buyer", "supplier", "amount_zar", "ocid"]].to_dict(orient="records")
+
+    quality_data = {
+        "raw_total": f"{raw_total:,.0f}",
+        "clean_total": f"{clean_total:,.0f}",
+        "saved_amount": f"{(raw_total - clean_total):,.0f}",
+        "rows_removed": len(raw_awards) - len(clean_awards),
+        "top_suspicious": top_suspicious
+    }
+
+    return render_template("quality.html", data=quality_data)
 
 if __name__ == "__main__":
     app.run(debug=True)
