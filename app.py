@@ -5,9 +5,9 @@ app = Flask(__name__)
 
 print("--- LOADING APP.PY ---")
 # Load the raw data for quality checks
-raw_awards = pd.read_csv("awards.csv")
-raw_awards["amount_zar"] = pd.to_numeric(raw_awards["amount_zar"], errors="coerce")
-
+raw_awards = pd.read_parquet("awards.parquet")
+# ... a few lines down ...
+df = pd.read_parquet("tenders.parquet")
 # Load the main tenders dataset
 df = pd.read_csv("tenders.csv")
 df = df.fillna("Not specified")
