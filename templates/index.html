@@ -3,178 +3,222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SA Procurement Dashboard</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Follow The Money - Dashboard</title>
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; }
-        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { color: #333; text-align: center; margin-bottom: 10px; }
+        :root {
+            --primary: #4e73df;
+            --primary-dark: #224abe;
+            --bg: #f8f9fc;
+            --text: #5a5c69;
+            --white: #ffffff;
+            --border: #e3e6f0;
+        }
         
-        /* Navigation */
-        .nav { text-align: center; margin-bottom: 20px; }
-        .nav a { margin: 0 15px; text-decoration: none; font-weight: bold; color: #4e73df; }
-        .nav a:hover { text-decoration: underline; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--bg); 
+            margin: 0; 
+            padding: 40px 20px; 
+            color: var(--text);
+        }
+        
+        .container { 
+            max-width: 1100px; 
+            margin: auto; 
+            background: var(--white); 
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05); 
+        }
+        
+        h1 { 
+            color: #2e3a4f; 
+            text-align: center; 
+            margin: 0 0 5px 0; 
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            text-align: center; 
+            color: #858796; 
+            font-size: 1rem; 
+            margin-bottom: 30px;
+        }
+        
+        /* Modern Navigation */
+        .nav { 
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px; 
+            flex-wrap: wrap;
+        }
+        
+        .nav a { 
+            text-decoration: none; 
+            font-weight: 600; 
+            color: var(--primary); 
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .nav a:hover, .nav a.active { 
+            background-color: var(--primary);
+            color: var(--white);
+        }
 
-        /* Filters */
-        .filter-box { text-align: center; margin-bottom: 20px; }
-        select, input[type="text"] { padding: 10px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; }
-        button[type="submit"] { padding: 10px 20px; font-size: 16px; background-color: #4e73df; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        button[type="submit"]:hover { background-color: #375a7f; }
+        /* Info Box */
+        .warning { 
+            background-color: #e3f2fd; 
+            color: #0d47a1; 
+            padding: 15px 20px; 
+            border-radius: 8px; 
+            margin-bottom: 30px; 
+            border-left: 5px solid var(--primary);
+            font-size: 0.95rem;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
         
-        .warning { background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #ffeeba; }
-        .stats { display: flex; justify-content: space-around; margin-bottom: 20px; }
-        .stat-box { background: #e9ecef; padding: 15px; border-radius: 5px; text-align: center; width: 30%; }
-        .stat-box h3 { margin: 0; color: #555; font-size: 14px; }
-        .stat-box p { margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #333; }
-        .charts { display: flex; gap: 20px; margin-bottom: 40px; }
-        .chart-container { width: 50%; }
+        .filter-section label {
+            font-weight: 600;
+            color: #2e3a4f;
+        }
+
+        select { 
+            padding: 10px 15px; 
+            border-radius: 8px; 
+            border: 1px solid var(--border); 
+            background-color: var(--white);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            min-width: 200px;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        /* Beautiful Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            font-size: 0.95rem; 
+        }
         
-        .table-container { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background-color: #4e73df; color: white; }
-        tr:hover { background-color: #f1f1f1; }
+        th, td { 
+            padding: 15px; 
+            text-align: left; 
+            border-bottom: 1px solid var(--border); 
+        }
+        
+        th { 
+            background-color: #f8f9fc; 
+            color: #2e3a4f; 
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+        
+        tbody tr { 
+            transition: background-color 0.2s;
+        }
+        
+        tbody tr:hover { 
+            background-color: #f8f9fc; 
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .amount {
+            font-weight: 600;
+            color: #2e3a4f;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1 id="pageTitle">Procurement Dashboard</h1>
-
-                <p style="text-align: center; color: #666; font-size: 14px; margin-top: -5px;">
-            Tenders Published: Jan – Sep 2026
-        </p>
+        <h1>Follow The Money</h1>
+        <p class="subtitle">National Government Spending (2025)</p>
         
         <!-- Navigation -->
         <div class="nav">
-            <a href="/">Dashboard</a>
+            <a href="/" class="active">Dashboard</a>
             <a href="/quality">Data Quality</a>
             <a href="/finance">Municipal Finance</a>
             <a href="/waste">Financial Waste</a>
-
-
-        </div>
-
-        <!-- Province Filter -->
-        <div class="filter-box">
-            <label for="provinceSelect"><strong>Select Province: </strong></label>
-            <select id="provinceSelect" onchange="window.location.href='/?province=' + encodeURIComponent(this.value) + '&search=' + encodeURIComponent('{{ data.search_query }}')">
-                <option value="All Provinces" {% if data.selected_province == "All Provinces" %}selected{% endif %}>All Provinces</option>
-                <option value="Free State" {% if data.selected_province == "Free State" %}selected{% endif %}>Free State</option>
-                <option value="Gauteng" {% if data.selected_province == "Gauteng" %}selected{% endif %}>Gauteng</option>
-                <option value="Western Cape" {% if data.selected_province == "Western Cape" %}selected{% endif %}>Western Cape</option>
-                <option value="KwaZulu-Natal" {% if data.selected_province == "KwaZulu-Natal" %}selected{% endif %}>KwaZulu-Natal</option>
-                <option value="Eastern Cape" {% if data.selected_province == "Eastern Cape" %}selected{% endif %}>Eastern Cape</option>
-                <option value="Limpopo" {% if data.selected_province == "Limpopo" %}selected{% endif %}>Limpopo</option>
-                <option value="Mpumalanga" {% if data.selected_province == "Mpumalanga" %}selected{% endif %}>Mpumalanga</option>
-                <option value="North West" {% if data.selected_province == "North West" %}selected{% endif %}>North West</option>
-                <option value="Northern Cape" {% if data.selected_province == "Northern Cape" %}selected{% endif %}>Northern Cape</option>
-                <option value="National / Other" {% if data.selected_province == "National / Other" %}selected{% endif %}>National Bodies (Eskom, etc.)</option>
-            </select>
-        </div>
-
-        <!-- Supplier Search Bar -->
-        <div class="filter-box">
-            <form method="GET" action="/">
-                <input type="hidden" name="province" value="{{ data.selected_province }}">
-                <input type="text" name="search" placeholder="Search supplier name (e.g., Altron)..." value="{{ data.search_query }}">
-                <button type="submit">Search</button>
-            </form>
         </div>
 
         <div class="warning">
-            <strong>Data Quality Note:</strong> In the current dataset, <span id="awarded-count"></span> of <span id="total-count"></span> tenders in this view have a published award.
+            <strong>Note:</strong> This data shows the audited actual revenue and expenditure for municipalities across South Africa.
         </div>
 
-        <div class="stats">
-            <div class="stat-box"><h3>Total Tenders Issued</h3><p id="total-tenders">0</p></div>
-            <div class="stat-box"><h3>Municipal Tenders</h3><p id="muni-tenders">0</p></div>
-            <div class="stat-box"><h3>Provincial Tenders</h3><p id="prov-tenders">0</p></div>
+        <!-- Province Filter -->
+        <div class="filter-section">
+            <label for="provinceSelect">Filter by Province:</label>
+            <select id="provinceSelect">
+                <option value="All">All Provinces</option>
+                {% for province in data.provinces %}
+                    <option value="{{ province }}">{{ province }}</option>
+                {% endfor %}
+            </select>
         </div>
 
-        <div class="charts">
-            <div class="chart-container"><canvas id="buyerChart"></canvas></div>
-            <div class="chart-container"><canvas id="categoryChart"></canvas></div>
-        </div>
-
-        <h2 id="tableTitle">All Tenders</h2>
+        <!-- Data Table -->
         <div class="table-container">
-            <table id="tenderTable">
+            <table>
                 <thead>
-                    <tr><th>Buyer</th><th>Tender Title</th><th>Category</th><th>Closing Date</th></tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-
-        <!-- Supplier Search Results -->
-        {% if data.search_query %}
-        <div style="margin-top: 40px;">
-            <h2>Search Results for "{{ data.search_query }}"</h2>
-            {% if data.search_results %}
-            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-                <thead>
-                    <tr style="background-color: #e74a3b; color: white;">
-                        <th>Buyer</th>
-                        <th>Supplier</th>
-                        <th>Amount</th>
-                        <th>Verify</th>
+                    <tr>
+                        <th>Province</th>
+                        <th>Municipality</th>
+                        <th>Total Amount</th>
                     </tr>
                 </thead>
-                <tbody>
-                    {% for row in data.search_results %}
-                    <tr>
-                        <td>{{ row.buyer }}</td>
-                        <td>{{ row.supplier }}</td>
-                        <td>{{ row.amount }}</td>
-                        <td><a href="https://www.etenders.gov.za/Home/opportunities?id={{ row.ocid.split('-')[-1] }}" target="_blank">Check</a></td>
+                <tbody id="dashboardTable">
+                    {% for row in data.rows %}
+                    <tr data-province="{{ row.Province }}">
+                        <td>{{ row.Province }}</td>
+                        <td>{{ row['demarcation.label'] }}</td>
+                        <td class="amount">R {{ "{:,.2f}".format(row['amount.sum']) }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
-            {% else %}
-            <p style="color: #666; font-style: italic;">No awards found for that supplier in this dataset.</p>
-            {% endif %}
         </div>
-        {% endif %}
-
-        <!-- Data Source Disclaimer -->
-        <div style="background-color: #e2e3e5; color: #383d41; padding: 15px; border-radius: 5px; margin-top: 40px; font-size: 12px; border: 1px solid #d6d8db;">
-            <strong>⚠️ Data Source & Accuracy Note:</strong> 
-            <p>{{ data.source_note }}</p>
-        </div>
-
     </div>
 
-    <script type="application/json" id="app-data">{{ data | tojson }}</script>
+    <!-- JavaScript for the filter -->
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const appData = JSON.parse(document.getElementById('app-data').textContent);
+        document.getElementById("provinceSelect").addEventListener("change", function() {
+            const selectedProvince = this.value;
+            const rows = document.querySelectorAll("#dashboardTable tr");
             
-            document.getElementById('pageTitle').innerText = appData.selected_province + " Procurement Dashboard";
-            document.getElementById('tableTitle').innerText = "All Tenders in " + appData.selected_province;
-            document.getElementById('total-tenders').innerText = appData.stats.total_tenders;
-            document.getElementById('awarded-count').innerText = appData.stats.awarded_tenders;
-            document.getElementById('total-count').innerText = appData.stats.total_tenders;
-            document.getElementById('muni-tenders').innerText = appData.stats.muni_tenders;
-            document.getElementById('prov-tenders').innerText = appData.stats.prov_tenders;
-            
-            new Chart(document.getElementById('buyerChart'), {
-                type: 'bar',
-                data: { labels: appData.buyers.labels, datasets: [{ label: 'Number of Tenders', data: appData.buyers.values, backgroundColor: '#4e73df' }] },
-                options: { indexAxis: 'y', responsive: true, plugins: { title: { display: true, text: 'Top 10 Buyers by Tender Count' } } }
-            });
-
-            new Chart(document.getElementById('categoryChart'), {
-                type: 'doughnut',
-                data: { labels: appData.categories.labels, datasets: [{ data: appData.categories.values, backgroundColor: ['#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'] }] },
-                options: { responsive: true, plugins: { title: { display: true, text: 'Tenders by Category' } } }
-            });
-
-            const tbody = document.querySelector("#tenderTable tbody");
-            appData.table.forEach(row => {
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${row.buyer}</td><td>${row.title}</td><td>${row.category}</td><td>${row.closing_date}</td>`;
-                tbody.appendChild(tr);
+            rows.forEach(row => {
+                if (selectedProvince === "All" || row.getAttribute("data-province") === selectedProvince) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
             });
         });
     </script>

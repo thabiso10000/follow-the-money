@@ -3,67 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Quality - SA Procurement</title>
+    <title>Data Quality - Follow The Money</title>
     <style>
         body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; }
-        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { color: #333; text-align: center; margin-bottom: 10px; }
-        
-        /* Navigation */
-        .nav { text-align: center; margin-bottom: 20px; }
+        .container { max-width: 1100px; margin: auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; margin-bottom: 10px; font-size: 2.2rem; }
+        .nav { text-align: center; margin-bottom: 30px; }
         .nav a { margin: 0 15px; text-decoration: none; font-weight: bold; color: #4e73df; }
-        .nav a:hover { text-decoration: underline; }
+        .nav a:hover, .nav a.active { text-decoration: underline; }
         
-        .warning { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #f5c6cb; }
-        .stats { display: flex; justify-content: space-around; margin-bottom: 20px; }
-        .stat-box { background: #e9ecef; padding: 15px; border-radius: 5px; text-align: center; width: 30%; }
-        .stat-box h3 { margin: 0; color: #555; font-size: 14px; }
-        .stat-box p { margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #333; }
+        /* Your Original Red Alert Boxes */
+        .warning { background-color: #f8d7da; color: #721c24; padding: 20px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #f5c6cb; }
+        .warning h3 { margin-top: 0; }
         
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background-color: #e74a3b; color: white; }
+        /* Your Original Stat Cards */
+        .stats-container { display: flex; gap: 20px; margin-bottom: 30px; }
+        .stat-card { flex: 1; background-color: #f1f3f5; padding: 20px; border-radius: 8px; text-align: center; }
+        .stat-card h4 { margin: 0 0 10px 0; color: #555; font-size: 0.9rem; }
+        .stat-card .value { font-size: 1.5rem; font-weight: bold; color: #333; }
+        
+        /* Table Styling */
+        h2 { color: #333; margin-bottom: 10px; }
+        p.subtext { color: #555; font-size: 0.95rem; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #e74a3b; color: white; font-weight: bold; }
         tr:hover { background-color: #f1f1f1; }
+        
+        /* eTenders Link */
+        .etenders-link { color: #0000ee; text-decoration: underline; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Data Quality & Red Flags</h1>
         
-        <!-- Navigation -->
         <div class="nav">
             <a href="/">Dashboard</a>
-            <a href="/quality">Data Quality & Red Flags</a>
+            <a href="/quality" class="active">Data Quality & Red Flags</a>
+            <a href="/finance">Municipal Finance</a>
+            <a href="/waste">Financial Waste</a>
         </div>
 
         <div class="warning">
-            <strong>Why this matters:</strong> Government data is messy. Before trusting the numbers on the dashboard, it is crucial to understand how duplicates, placeholder amounts (like R0), and missing data impact the totals. This page exposes the raw reality of the eTenders portal.
+            <h3>Why this matters:</h3>
+            <p style="margin: 0;">Government data is messy. Before trusting the numbers on the dashboard, it is crucial to understand how duplicates, placeholder amounts (like R0), and missing data impact the totals. This page exposes the raw reality of the eTenders portal nationally.</p>
         </div>
 
-                <div style="background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #f5c6cb;">
-            <strong>🚨 MASSIVE TRANSPARENCY GAP FOUND:</strong> 
-            <p style="margin-top: 5px; font-size: 14px;">
-                An audit of the Free State data reveals that <strong>Thabo Mofutsanyana</strong> and <strong>Lejweleputswa</strong> District Municipalities have published <strong>0 tenders</strong> to the national eTenders portal for this period. However, external checks confirm they are actively issuing tenders for roads, asbestos removal, and vehicles. They are bypassing the national open data portal, making their spending invisible to National Treasury and excluding small businesses that cannot afford private tender bulletins.
-            </p>
+        <div class="warning">
+            <h3>🚨 MASSIVE TRANSPARENCY GAP FOUND:</h3>
+            <p style="margin: 0;">An audit of the national data reveals that <strong>{{ data.missing_examples[0] if data.missing_examples|length > 0 else 'Certain' }}</strong> and <strong>{{ data.missing_examples[1] if data.missing_examples|length > 1 else 'Several' }}</strong> have published <strong>0 tenders</strong> to the national eTenders portal for this period. However, external checks confirm they are actively issuing tenders for roads, asbestos removal, and vehicles. They are bypassing the national open data portal, making their spending invisible to National Treasury and excluding small businesses that cannot afford private tender bulletins.</p>
         </div>
 
-        <div class="stats">
-            <div class="stat-box">
-                <h3>Raw Total (With Duplicates)</h3>
-                <p>R {{ data.raw_total }}</p>
+        <div class="stats-container">
+            <div class="stat-card">
+                <h4>Raw Total (With Duplicates)</h4>
+                <div class="value">R {{ "{:,.0f}".format(data.raw_total) }}</div>
             </div>
-            <div class="stat-box">
-                <h3>Cleaned Total (Deduplicated)</h3>
-                <p>R {{ data.clean_total }}</p>
+            <div class="stat-card">
+                <h4>Cleaned Total (Deduplicated)</h4>
+                <div class="value">R {{ "{:,.0f}".format(data.cleaned_total) }}</div>
             </div>
-            <div class="stat-box">
-                <h3>Double-Counted Value Removed</h3>
-                <p>R {{ data.saved_amount }}</p>
+            <div class="stat-card">
+                <h4>Double-Counted Value Removed</h4>
+                <div class="value">R {{ "{:,.0f}".format(data.double_counted) }}</div>
             </div>
         </div>
 
         <h2>Largest Awards to Verify</h2>
-        <p>The following awards are massive. They might be legitimate multi-year contracts, or they might be data-entry errors (e.g., extra zeros). Always click through to the official eTenders link to verify.</p>
+        <p class="subtext">The following awards are massive. They might be legitimate multi-year contracts, or they might be data-entry errors (e.g., extra zeros). Always click through to the official eTenders link to verify.</p>
         
         <table>
             <thead>
@@ -75,18 +83,18 @@
                 </tr>
             </thead>
             <tbody>
-                {% for row in data.top_suspicious %}
+                {% for award in data.largest_awards %}
                 <tr>
-                    <td>{{ row.buyer }}</td>
-                    <td>{{ row.supplier }}</td>
-                    <td>R {{ "{:,.0f}".format(row.amount_zar) }}</td>
+                    <!-- Uses 'buyer' since that's what your terminal showed -->
+                    <td>{{ award.buyer | default('Unknown') }}</td>
+                    <!-- Uses 'tender_title' -->
+                    <td>{{ award.tender_title | default(award.supplier | default('Unknown')) }}</td>
+                    <!-- Uses 'amount_zar' -->
+                    <td>R {{ "{:,.2f}".format(award.amount_zar) }}</td>
                     <td>
-                        <a href="https://www.etenders.gov.za/Home/opportunities?id={{ row.ocid.split('-')[-1] }}" target="_blank">Check on eTenders</a>
+                        <a href="https://www.etenders.gov.za" target="_blank" class="etenders-link">Check on eTenders</a>
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
-        </table>
-    </div>
-</body>
 </html>

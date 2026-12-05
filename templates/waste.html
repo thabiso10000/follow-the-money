@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Financial Waste - Free State</title>
+    <title>Financial Waste - South Africa</title>
     <style>
         body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; }
         .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1 { color: #333; text-align: center; margin-bottom: 10px; }
         .nav { text-align: center; margin-bottom: 20px; }
-        .nav a { margin: 0 15px; text-decoration: none; font-weight: bold; color: #4e73df; }
+        .nav a { margin: 0 15px; text-decoration: none; font-weight: bold; color: #4e73df; display: inline-block; }
         .nav a:hover { text-decoration: underline; }
         .warning { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #f5c6cb; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
@@ -20,7 +20,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>Free State Financial Waste (2025)</h1>
+        <h1>National Financial Waste (2025)</h1>
         <p style="text-align: center; color: #666; font-size: 14px; margin-top: -5px;">
             Unauthorised, Irregular, Fruitless & Wasteful Expenditure
         </p>
@@ -39,6 +39,7 @@
         <table>
             <thead>
                 <tr>
+                    <th>Province</th>
                     <th>Municipality</th>
                     <th>Total UIFW (2025)</th>
                 </tr>
@@ -46,6 +47,7 @@
             <tbody>
                 {% for row in data.waste %}
                 <tr>
+                    <td>{{ row.province }}</td>
                     <td>{{ row.municipality }}</td>
                     <td>{{ row.amount }}</td>
                 </tr>
