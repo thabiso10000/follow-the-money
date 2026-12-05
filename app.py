@@ -1,5 +1,5 @@
-from flask import Flask, render_template, request # type: ignore
-import pandas as pd # type: ignore
+from flask import Flask, render_template, request
+import pandas as pd
 
 app = Flask(__name__)
 
@@ -94,9 +94,7 @@ def index():
         "search_query": search_query,
         "search_results": search_results,
         "source_note": "Data sourced from the National Treasury eTenders OCDS API. National Treasury acknowledges the data is in beta and may be incomplete. Some municipalities publish on their own websites or private bulletins instead of this portal."
-
     }
-
 
     return render_template("index.html", data=dashboard_data)
 
@@ -118,6 +116,26 @@ def quality():
     }
 
     return render_template("quality.html", data=quality_data)
+
+@app.route("/finance")
+def finance():
+    money_df = pd.read_parquet("fs_money.parquet")
+    
+    # Group by municipality and sum the amounts
+    summary_df = money_df.groupby("demarcation.label")["amount.sum"].sum().reset_index()
+    
+    # Sort by amount (highest to lowest)
+    summary_df = summary_df.sort_values("amount.sum", ascending=False)
+    
+    # Format for the table
+    finance_data = []
+    for _, row in summary_df.iterrows():
+        finance_data.append({
+            "municipality": row["demarcation.label"],
+            "amount": f"R {row['amount.sum']:,.0f}"
+        })
+        
+    return render_template("finance.html", data={"finance": finance_data})
 
 if __name__ == "__main__":
     app.run(debug=True)
