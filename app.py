@@ -12,7 +12,17 @@ df = pd.read_parquet("tenders.parquet")
 df = df.fillna("Not specified")
 df["closing_date"] = pd.to_datetime(df["closing_date"], errors="coerce").dt.strftime('%d %b %Y').fillna("Not specified")
 
-FS_MUNIS = ["Mangaung", "Xhariep", "Fezile Dabi", "Maluti-a-Phofung", "Masilonyana", "Phumelela", "Tswelopele"]
+FS_MUNIS = [
+    # Metro
+    "Mangaung", 
+    # Districts
+    "Xhariep", "Fezile Dabi", "Thabo Mofutsanyana", "Lejweleputswa",
+    # Local Municipalities
+    "Letsemeng", "Kopanong", "Mohokare", "Naledi", 
+    "Tokologo", "Tswelopele", "Matjhabeng", "Masilonyana", "Nala",
+    "Setsoto", "Dihlabeng", "Maluti-a-Phofung", "Phumelela",
+    "Mafube", "Metsimaholo", "Moqhaka", "Ngwathe"
+]
 
 def get_province(row):
     buyer = str(row["buyer"]).lower()
