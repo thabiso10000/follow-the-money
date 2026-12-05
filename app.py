@@ -1,10 +1,10 @@
 from flask import Flask, render_template, request
-import pandas as pd # type: ignore
+import pandas as pd
 
 app = Flask(__name__)
 
 print("--- LOADING APP.PY ---")
-# 1. Load the Parquet files (much smaller and faster for Render)
+# 1. Load the Parquet files
 raw_awards = pd.read_parquet("awards.parquet")
 raw_awards["amount_zar"] = pd.to_numeric(raw_awards["amount_zar"], errors="coerce")
 
@@ -12,6 +12,7 @@ df = pd.read_parquet("tenders.parquet")
 df = df.fillna("Not specified")
 df["closing_date"] = pd.to_datetime(df["closing_date"], errors="coerce").dt.strftime('%d %b %Y').fillna("Not specified")
 
+# The accurate list of Free State municipalities
 FS_MUNIS = [
     # Metro
     "Mangaung", 
@@ -52,11 +53,29 @@ df["province"] = df.apply(get_province, axis=1)
 @app.route("/")
 def index():
     selected_province = request.args.get("province", "Free State")
+    search_query = request.args.get("search", "").strip()
     
+    # Filter tenders by province
     if selected_province == "All Provinces":
         filtered_df = df
     else:
         filtered_df = df[df["province"] == selected_province]
+
+    # Filter awards by search query (if a search exists)
+    search_results = []
+    if search_query:
+        # Find matches, then drop duplicates so the same tender doesn't show twice
+        results_df = raw_awards[raw_awards["supplier"].str.contains(search_query, case=False, na=False)]
+        results_df = results_df.drop_duplicates(subset=["ocid"], keep="first")
+        results_df = results_df.sort_values("amount_zar", ascending=False).head(20)
+        
+        for _, row in results_df.iterrows():
+            search_results.append({
+                "buyer": row["buyer"],
+                "supplier": row["supplier"],
+                "amount": f"R {row['amount_zar']:,.0f}",
+                "ocid": row["ocid"]
+            })
 
     total_tenders = len(filtered_df)
     muni_count = len(filtered_df[filtered_df["buyer"].str.contains("Municipality", case=False, na=False)])
@@ -71,7 +90,9 @@ def index():
         "categories": {"labels": list(cat_counts.keys()), "values": list(cat_counts.values())},
         "stats": {"total_tenders": total_tenders, "awarded_tenders": 0, "muni_tenders": muni_count, "prov_tenders": prov_count},
         "table": table_data,
-        "selected_province": selected_province
+        "selected_province": selected_province,
+        "search_query": search_query,
+        "search_results": search_results
     }
 
     return render_template("index.html", data=dashboard_data)
