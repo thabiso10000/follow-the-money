@@ -1,5 +1,5 @@
-from flask import Flask, render_template, request
-import pandas as pd
+from flask import Flask, render_template, request # type: ignore
+import pandas as pd # type: ignore
 
 app = Flask(__name__)
 
@@ -92,8 +92,11 @@ def index():
         "table": table_data,
         "selected_province": selected_province,
         "search_query": search_query,
-        "search_results": search_results
+        "search_results": search_results,
+        "source_note": "Data sourced from the National Treasury eTenders OCDS API. National Treasury acknowledges the data is in beta and may be incomplete. Some municipalities publish on their own websites or private bulletins instead of this portal."
+
     }
+
 
     return render_template("index.html", data=dashboard_data)
 
