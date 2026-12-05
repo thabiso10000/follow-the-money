@@ -10,34 +10,40 @@ def dashboard():
     import os
     
     if not os.path.exists("all_money.parquet"):
-        return "Data file not found. Please run prepare_money.py first."
+        return "Data file not found."
         
     df = pd.read_parquet("all_money.parquet")
     
     # 1. Get provinces for the dropdown
     provinces = sorted(df["Province"].unique())
     
-    # 2. Total Issued (Sum of all amounts)
-    total_issued = df["amount.sum"].sum()
+    # 2. Prepare the table data
+    table_data = df.groupby(["Province", "demarcation.label"])["amount.sum"].sum().reset_index()
+    table_data = table_data.sort_values("amount.sum", ascending=False)
+    rows = table_data.to_dict('records')
     
-    # 3. Municipal Tenders
-    muni_tenders = len(df[df["demarcation.label"].notna()])
+    # 3. Prepare JS Data
+    # If 'category' exists, use it. Otherwise, we need a fallback.
+    # The screenshot shows categories like 'goods', 'works', 'services', 'not specified'
+    if 'category' in df.columns:
+        category_col = 'category'
+    elif 'item.label' in df.columns:
+        category_col = 'item.label'
+    else:
+        df['category'] = 'not specified' # Fallback
+        category_col = 'category'
+        
+    js_data = df[["Province", "demarcation.label", category_col]].copy()
+    js_data.columns = ["Province", "Buyer", "Category"]
     
-    # 4. Top 10 Buyers by Count
-    top_buyers = df["demarcation.label"].value_counts().head(10).reset_index()
-    top_buyers.columns = ['buyer', 'count']
-    top_buyers_data = top_buyers.to_dict('records')
-    
-    # 5. Full Data for table
-    data = df.groupby(["Province", "demarcation.label"])["amount.sum"].sum().reset_index()
-    data = data.sort_values("amount.sum", ascending=False)
+    # Get a list of unique categories for the pie chart
+    categories = js_data["Category"].dropna().unique().tolist()
     
     return render_template("index.html", data={
-        "rows": data.to_dict("records"), 
         "provinces": provinces,
-        "total_issued": f"R {total_issued:,.2f}",
-        "muni_tenders": muni_tenders,
-        "top_buyers": top_buyers_data
+        "rows": rows,
+        "js_data": js_data.to_dict('records'),
+        "categories": categories
     })
 
 @app.route("/quality")
