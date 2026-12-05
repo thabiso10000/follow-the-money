@@ -1,18 +1,44 @@
 from flask import Flask, render_template
-import pandas as pd
+import pandas as pd # type: ignore
 import os
 
 app = Flask(__name__)
 
 @app.route("/")
 def dashboard():
+    import pandas as pd
+    import os
+    
     if not os.path.exists("all_money.parquet"):
         return "Data file not found. Please run prepare_money.py first."
+        
     df = pd.read_parquet("all_money.parquet")
+    
+    # 1. Get provinces for the dropdown
     provinces = sorted(df["Province"].unique())
+    
+    # 2. Total Issued (Sum of all amounts)
+    total_issued = df["amount.sum"].sum()
+    
+    # 3. Municipal Tenders
+    muni_tenders = len(df[df["demarcation.label"].notna()])
+    
+    # 4. Top 10 Buyers by Count
+    top_buyers = df["demarcation.label"].value_counts().head(10).reset_index()
+    top_buyers.columns = ['buyer', 'count']
+    top_buyers_data = top_buyers.to_dict('records')
+    
+    # 5. Full Data for table
     data = df.groupby(["Province", "demarcation.label"])["amount.sum"].sum().reset_index()
     data = data.sort_values("amount.sum", ascending=False)
-    return render_template("index.html", data={"rows": data.to_dict("records"), "provinces": provinces})
+    
+    return render_template("index.html", data={
+        "rows": data.to_dict("records"), 
+        "provinces": provinces,
+        "total_issued": f"R {total_issued:,.2f}",
+        "muni_tenders": muni_tenders,
+        "top_buyers": top_buyers_data
+    })
 
 @app.route("/quality")
 def quality():

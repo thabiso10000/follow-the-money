@@ -3,165 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Follow The Money - Dashboard</title>
+    <title>RSA Procurement Dashboard</title>
+    <!-- Chart.js for the Top 10 Graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
     <style>
-        :root {
-            --primary: #4e73df;
-            --primary-dark: #224abe;
-            --bg: #f8f9fc;
-            --text: #5a5c69;
-            --white: #ffffff;
-            --border: #e3e6f0;
-        }
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; margin-bottom: 10px; font-size: 2.2rem; }
+        .nav { text-align: center; margin-bottom: 30px; }
+        .nav a { margin: 0 15px; text-decoration: none; font-weight: bold; color: #4e73df; }
+        .nav a:hover, .nav a.active { text-decoration: underline; }
         
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: var(--bg); 
-            margin: 0; 
-            padding: 40px 20px; 
-            color: var(--text);
-        }
+        /* Stat Cards */
+        .stats-row { display: flex; gap: 20px; margin-bottom: 30px; }
+        .stat-card { flex: 1; background: #f8f9fc; padding: 20px; border-radius: 8px; text-align: center; border: 1px solid #e3e6f0; }
+        .stat-card h4 { margin: 0; color: #666; font-size: 0.9rem; text-transform: uppercase; }
+        .stat-card .value { font-size: 1.8rem; font-weight: bold; color: #333; margin-top: 10px; }
         
-        .container { 
-            max-width: 1100px; 
-            margin: auto; 
-            background: var(--white); 
-            padding: 40px; 
-            border-radius: 12px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05); 
-        }
-        
-        h1 { 
-            color: #2e3a4f; 
-            text-align: center; 
-            margin: 0 0 5px 0; 
-            font-size: 2.2rem;
-        }
-        
-        .subtitle {
-            text-align: center; 
-            color: #858796; 
-            font-size: 1rem; 
-            margin-bottom: 30px;
-        }
-        
-        /* Modern Navigation */
-        .nav { 
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 30px; 
-            flex-wrap: wrap;
-        }
-        
-        .nav a { 
-            text-decoration: none; 
-            font-weight: 600; 
-            color: var(--primary); 
-            padding: 10px 20px;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-        }
-        
-        .nav a:hover, .nav a.active { 
-            background-color: var(--primary);
-            color: var(--white);
-        }
+        /* Filter and Search Bar */
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: #f8f9fc; padding: 15px; border-radius: 8px; border: 1px solid #e3e6f0;}
+        .search-box input { padding: 8px 15px; border-radius: 5px; border: 1px solid #ccc; font-size: 1rem; width: 250px; }
+        .filter-box select { padding: 8px 15px; border-radius: 5px; border: 1px solid #ccc; font-size: 1rem; }
 
-        /* Info Box */
-        .warning { 
-            background-color: #e3f2fd; 
-            color: #0d47a1; 
-            padding: 15px 20px; 
-            border-radius: 8px; 
-            margin-bottom: 30px; 
-            border-left: 5px solid var(--primary);
-            font-size: 0.95rem;
-        }
-
-        /* Filter Section */
-        .filter-section {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
+        /* Table */
+        table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #4e73df; color: white; font-weight: bold; }
+        tr:hover { background-color: #f1f1f1; }
         
-        .filter-section label {
-            font-weight: 600;
-            color: #2e3a4f;
-        }
-
-        select { 
-            padding: 10px 15px; 
-            border-radius: 8px; 
-            border: 1px solid var(--border); 
-            background-color: var(--white);
-            color: var(--text);
-            font-size: 1rem;
-            outline: none;
-            cursor: pointer;
-            transition: border-color 0.2s;
-            min-width: 200px;
-        }
-
-        select:focus {
-            border-color: var(--primary);
-        }
-
-        /* Beautiful Table */
-        .table-container {
-            overflow-x: auto;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            font-size: 0.95rem; 
-        }
-        
-        th, td { 
-            padding: 15px; 
-            text-align: left; 
-            border-bottom: 1px solid var(--border); 
-        }
-        
-        th { 
-            background-color: #f8f9fc; 
-            color: #2e3a4f; 
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 0.8rem;
-            letter-spacing: 0.5px;
-        }
-        
-        tbody tr { 
-            transition: background-color 0.2s;
-        }
-        
-        tbody tr:hover { 
-            background-color: #f8f9fc; 
-        }
-        
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-        
-        .amount {
-            font-weight: 600;
-            color: #2e3a4f;
-        }
+        /* Chart Container */
+        .chart-container { width: 100%; max-width: 800px; margin: 40px auto; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Follow The Money</h1>
-        <p class="subtitle">National Government Spending (2025)</p>
+        <h1>RSA Procurement Dashboard</h1>
+        <p style="text-align: center; color: #666; font-size: 14px; margin-top: -5px;">
+            National Government Spending (2025)
+        </p>
         
-        <!-- Navigation -->
         <div class="nav">
             <a href="/" class="active">Dashboard</a>
             <a href="/quality">Data Quality</a>
@@ -169,57 +50,118 @@
             <a href="/waste">Financial Waste</a>
         </div>
 
-        <div class="warning">
-            <strong>Note:</strong> This data shows the audited actual revenue and expenditure for municipalities across South Africa.
+        <!-- Stat Cards -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <h4>Total Issued Amount</h4>
+                <div class="value">{{ data.total_issued }}</div>
+            </div>
+            <div class="stat-card">
+                <h4>Municipal Tenders</h4>
+                <div class="value">{{ data.muni_tenders }}</div>
+            </div>
         </div>
 
-        <!-- Province Filter -->
-        <div class="filter-section">
-            <label for="provinceSelect">Filter by Province:</label>
-            <select id="provinceSelect">
-                <option value="All">All Provinces</option>
-                {% for province in data.provinces %}
-                    <option value="{{ province }}">{{ province }}</option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <!-- Data Table -->
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Province</th>
-                        <th>Municipality</th>
-                        <th>Total Amount</th>
-                    </tr>
-                </thead>
-                <tbody id="dashboardTable">
-                    {% for row in data.rows %}
-                    <tr data-province="{{ row.Province }}">
-                        <td>{{ row.Province }}</td>
-                        <td>{{ row['demarcation.label'] }}</td>
-                        <td class="amount">R {{ "{:,.2f}".format(row['amount.sum']) }}</td>
-                    </tr>
+        <!-- Controls: Search and Filter -->
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search supplier or municipality...">
+            </div>
+            <div class="filter-box">
+                <label for="provinceSelect"><strong>Province:</strong></label>
+                <select id="provinceSelect">
+                    <option value="All">All Provinces</option>
+                    {% for province in data.provinces %}
+                        <option value="{{ province }}">{{ province }}</option>
                     {% endfor %}
-                </tbody>
-            </table>
+                </select>
+            </div>
         </div>
+
+        <!-- Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Province</th>
+                    <th>Municipality / Supplier</th>
+                    <th>Total Amount (ZAR)</th>
+                </tr>
+            </thead>
+            <tbody id="dashboardTable">
+                {% for row in data.rows %}
+                <tr data-province="{{ row.Province }}">
+                    <td>{{ row.Province }}</td>
+                    <td class="searchable">{{ row['demarcation.label'] }}</td>
+                    <td>R {{ "{:,.2f}".format(row['amount.sum']) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Top 10 Buyers Chart -->
+        <div class="chart-container">
+            <h2 style="text-align: center; color: #333; margin-bottom: 20px;">Top 10 Buyers by Count</h2>
+            <canvas id="topBuyersChart"></canvas>
+        </div>
+
     </div>
 
-    <!-- JavaScript for the filter -->
+    <!-- JavaScript for Search & Filter -->
     <script>
-        document.getElementById("provinceSelect").addEventListener("change", function() {
-            const selectedProvince = this.value;
-            const rows = document.querySelectorAll("#dashboardTable tr");
-            
+        const searchInput = document.getElementById("searchInput");
+        const provinceSelect = document.getElementById("provinceSelect");
+        const rows = document.querySelectorAll("#dashboardTable tr");
+
+        function filterTable() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedProvince = provinceSelect.value;
+
             rows.forEach(row => {
-                if (selectedProvince === "All" || row.getAttribute("data-province") === selectedProvince) {
+                const rowText = row.textContent.toLowerCase();
+                const rowProvince = row.getAttribute("data-province");
+                
+                const matchesSearch = rowText.includes(searchTerm);
+                const matchesProvince = (selectedProvince === "All" || rowProvince === selectedProvince);
+
+                if (matchesSearch && matchesProvince) {
                     row.style.display = "";
                 } else {
                     row.style.display = "none";
                 }
             });
+        }
+
+        searchInput.addEventListener("keyup", filterTable);
+        provinceSelect.addEventListener("change", filterTable);
+    </script>
+
+    <!-- JavaScript for the Chart -->
+    <script>
+        const chartData = JSON.parse('{{ data.top_buyers | tojson | safe }}');
+        const labels = chartData.map(item => item.buyer);
+        const counts = chartData.map(item => item.count);
+
+        const ctx = document.getElementById('topBuyersChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Number of Tenders',
+                    data: counts,
+                    backgroundColor: '#4e73df',
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
         });
     </script>
 </body>
