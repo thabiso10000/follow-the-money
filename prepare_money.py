@@ -1,4 +1,4 @@
-import pandas as pd
+import pandas as pd # type: ignore
 
 print("Loading money_data.csv...")
 df = pd.read_csv("money_data.csv")
