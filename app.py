@@ -137,5 +137,23 @@ def finance():
         
     return render_template("finance.html", data={"finance": finance_data})
 
+
+@app.route("/waste")
+def waste():
+    import pandas as pd
+    waste_df = pd.read_parquet("fs_waste.parquet")
+    waste_df = waste_df.sort_values("amount.sum", ascending=False)
+    
+    waste_data = []
+    for _, row in waste_df.iterrows():
+        if row["amount.sum"] > 0: # Only show positive waste amounts
+            waste_data.append({
+                "municipality": row["demarcation.label"],
+                "amount": f"R {row['amount.sum']:,.2f}"
+            })
+            
+    return render_template("waste.html", data={"waste": waste_data})
+
+
 if __name__ == "__main__":
     app.run(debug=True)

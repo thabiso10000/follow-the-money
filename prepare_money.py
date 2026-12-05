@@ -1,4 +1,5 @@
-import pandas as pd # type: ignore
+
+import pandas as pd
 
 print("Loading money_data.csv...")
 df = pd.read_csv("money_data.csv")
@@ -9,22 +10,19 @@ fs_munis = ["Mangaung", "Xhariep", "Fezile Dabi", "Thabo Mofutsanyana", "Lejwele
             "Matjhabeng", "Masilonyana", "Nala", "Setsoto", "Dihlabeng", "Maluti-a-Phofung", 
             "Phumelela", "Mafube", "Metsimaholo", "Moqhaka", "Ngwathe"]
 
-# Match the names
 df = df[df["demarcation.label"].isin(fs_munis)]
-
-print(f"Rows for Free State: {len(df)}")
-
-# Pivot the data so we can easily read the totals per municipality
-# We only want the 'Audited Actual' amounts for the latest year (2025)
-df = df[df["amount_type.label"] == "Audited Actual"]
 df = df[df["financial_year_end.year"] == 2025]
 
-# Group by municipality and sum the amount
-summary = df.groupby("demarcation.label")["amount.sum"].sum().reset_index()
-
-print("\nTotal Revenue/Expenditure by Free State Municipality (2025):")
-print(summary)
-
-# Save to Parquet
+# 1. Save the Income/Expenditure data (for the Finance tab)
 df.to_parquet("fs_money.parquet")
-print("\nSaved to fs_money.parquet")
+print(f"Saved {len(df)} rows to fs_money.parquet")
+
+# 2. Extract the Waste data (for the Waste tab)
+# Filter for item.code '900' (UIFW)
+waste_df = df[df["item.code"].astype(str) == "900"]
+waste_df = waste_df.groupby("demarcation.label")["amount.sum"].sum().reset_index()
+waste_df = waste_df.sort_values("amount.sum", ascending=False)
+
+waste_df.to_parquet("fs_waste.parquet")
+print(f"\nSaved {len(waste_df)} waste records to fs_waste.parquet")
+print(waste_df)

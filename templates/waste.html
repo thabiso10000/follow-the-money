@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Waste - Free State</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; margin-bottom: 10px; }
+        .nav { text-align: center; margin-bottom: 20px; }
+        .nav a { margin: 0 15px; text-decoration: none; font-weight: bold; color: #4e73df; }
+        .nav a:hover { text-decoration: underline; }
+        .warning { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #f5c6cb; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #e74a3b; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Free State Financial Waste (2025)</h1>
+        <p style="text-align: center; color: #666; font-size: 14px; margin-top: -5px;">
+            Unauthorised, Irregular, Fruitless & Wasteful Expenditure
+        </p>
+        
+        <div class="nav">
+            <a href="/">Dashboard</a>
+            <a href="/quality">Data Quality</a>
+            <a href="/finance">Municipal Finance</a>
+            <a href="/waste">Financial Waste</a>
+        </div>
+
+        <div class="warning">
+            <strong>🚨 Warning:</strong> This data shows the amount of money each municipality lost through unauthorised, irregular, fruitless, and wasteful expenditure in 2025. This is money that was spent outside the law or wasted.
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Municipality</th>
+                    <th>Total UIFW (2025)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data.waste %}
+                <tr>
+                    <td>{{ row.municipality }}</td>
+                    <td>{{ row.amount }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
