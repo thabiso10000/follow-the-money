@@ -142,16 +142,28 @@
                 filteredData = allData.filter(item => item.Province === selectedProvince);
             }
 
-            // Update Stats
+                        // Update Stats
             document.getElementById("totalTenders").innerText = filteredData.length;
+            
             let muniCount = 0;
+            let provCount = 0;
+
             filteredData.forEach(item => {
-                if(item.Buyer.toLowerCase().includes('municipality') || item.Buyer.toLowerCase().includes('metro')) {
+                const buyerName = item.Buyer.toLowerCase();
+                
+                // Provincial departments usually have a hyphen (e.g., "Free State - Health") 
+                // or words like "department", "provincial", "treasury", "eskom" (national).
+                // Municipalities are usually just the town name.
+                
+                if (buyerName.includes(' - ') || buyerName.includes('department') || buyerName.includes('treasury') || buyerName.includes('provincial')) {
+                    provCount++;
+                } else {
                     muniCount++;
                 }
             });
+
             document.getElementById("muniTenders").innerText = muniCount;
-            document.getElementById("provTenders").innerText = filteredData.length - muniCount;
+            document.getElementById("provTenders").innerText = provCount;
 
             // Prepare Data for Bar Chart
             const buyerCounts = {};
