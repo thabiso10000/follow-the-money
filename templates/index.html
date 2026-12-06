@@ -9,7 +9,7 @@
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fc; margin: 0; padding: 20px; color: #5a5c69; }
         .container { max-width: 1200px; margin: auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
         h1 { color: #2e3a4f; text-align: center; margin-bottom: 5px; font-size: 2.2rem; }
-        .subtitle { text-align: center; color: #858796; font-size: 1rem; margin-bottom: 30px; }
+        .subtitle { text-align: center; color: #858796; font-size: 1rem; margin-bottom: 20px; }
         .nav { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
         .nav a { text-decoration: none; font-weight: 600; color: #4e73df; padding: 10px 20px; border-radius: 8px; transition: all 0.2s; }
         .nav a:hover, .nav a.active { background-color: #4e73df; color: white; }
@@ -43,6 +43,11 @@
             <a href="/waste">Financial Waste</a>
         </div>
 
+        <!-- Ticking Bomb Defused: Data Disclaimer -->
+        <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; border-left: 5px solid #ffc107; margin-bottom: 20px; font-size: 0.9rem;">
+            <strong>Data Disclaimer:</strong> The dataset currently loaded on this dashboard contains <strong>Municipal</strong> spending only. Provincial and National department tender data are not included in this dataset and require a separate download from the National Treasury.
+        </div>
+
         <div class="controls">
             <div class="search-box">
                 <input type="text" id="searchInput" placeholder="Search supplier or municipality...">
@@ -70,6 +75,9 @@
             <div class="stat-card">
                 <h4>Provincial / National</h4>
                 <div class="value" id="provTenders">0</div>
+                <div style="font-size: 0.8rem; color: #e74a3b; margin-top: 5px; font-weight: bold;">
+                    *Data Unavailable
+                </div>
             </div>
         </div>
 
@@ -141,7 +149,11 @@
             });
 
             document.getElementById("muniTenders").innerText = muniCount;
-            document.getElementById("provTenders").innerText = provCount;
+            // If provCount is 0, leave the HTML warning text intact. 
+            // If it's greater than 0, update the number.
+            if (provCount > 0) {
+                document.getElementById("provTenders").innerText = provCount;
+            }
 
             const buyerCounts = {};
             filteredData.forEach(item => {
