@@ -4,84 +4,51 @@ import os
 
 app = Flask(__name__)
 
-PROVINCE_MAP = {
-    "City of Tshwane": "Gauteng", "City of Johannesburg": "Gauteng", "Ekurhuleni": "Gauteng", "City of Ekurhuleni": "Gauteng",
-    "Mogale City": "Gauteng", "Rand West City": "Gauteng", "Merafong City": "Gauteng",
-    "Emfuleni": "Gauteng", "Midvaal": "Gauteng", "Lesedi": "Gauteng",
-    "Cape Town": "Western Cape", "Stellenbosch": "Western Cape", "George": "Western Cape",
-    "Drakenstein": "Western Cape", "Theewaterskloof": "Western Cape", "Overstrand": "Western Cape",
-    "Saldanha Bay": "Western Cape", "Swartland": "Western Cape", "Mossel Bay": "Western Cape",
-    "Knysna": "Western Cape", "Bitou": "Western Cape", "Hessequa": "Western Cape", "Kannaland": "Western Cape",
-    "Cape Agulhas": "Western Cape", "Swellendam": "Western Cape", "Witzenberg": "Western Cape",
-    "Breede Valley": "Western Cape", "Langeberg": "Western Cape", "Matzikama": "Western Cape",
-    "Cederberg": "Western Cape", "Bergrivier": "Western Cape",
-    "eThekwini": "KwaZulu-Natal", "Msunduzi": "KwaZulu-Natal", "uMhlathuze": "KwaZulu-Natal",
-    "Newcastle": "KwaZulu-Natal", "Mhlathuze": "KwaZulu-Natal", "Ray Nkonyeni": "KwaZulu-Natal",
-    "Buffalo City": "Eastern Cape", "Nelson Mandela Bay": "Eastern Cape", "King Sabata Dalindyebo": "Eastern Cape",
-    "Mnquma": "Eastern Cape", "Mbashe": "Eastern Cape", "Amahlathi": "Eastern Cape",
-    "Mangaung": "Free State", "Xhariep": "Free State", "Fezile Dabi": "Free State", 
-    "Thabo Mofutsanyana": "Free State", "Lejweleputswa": "Free State", "Letsemeng": "Free State", 
-    "Kopanong": "Free State", "Mohokare": "Free State", "Naledi": "Free State", "Tokologo": "Free State", 
-    "Tswelopele": "Free State", "Matjhabeng": "Free State", "Masilonyana": "Free State", "Nala": "Free State", 
-    "Setsoto": "Free State", "Dihlabeng": "Free State", "Maluti-a-Phofung": "Free State", 
-    "Phumelela": "Free State", "Mafube": "Free State", "Metsimaholo": "Free State", "Moqhaka": "Free State", "Ngwathe": "Free State",
-    "Polokwane": "Limpopo", "Thulamela": "Limpopo", "Makhado": "Limpopo", "Lepelle-Nkumpi": "Limpopo",
-    "Mbombela": "Mpumalanga", "Emalahleni": "Mpumalanga", "Govan Mbeki": "Mpumalanga", "Steve Tshwete": "Mpumalanga",
-    "Rustenburg": "North West", "Moses Kotane": "North West", "Matlosana": "North West", "Mahikeng": "North West",
-    "Sol Plaatje": "Northern Cape", "Dawid Kruiper": "Northern Cape", "Tsantsabane": "Northern Cape",
-    # Missing ones from your screenshot:
-    "Kouga": "Eastern Cape", "Msukaligwa": "Mpumalanga", "Mkhondo": "Mpumalanga", "Madibeng": "North West",
-    "Ndlambi": "Limpopo", "Mogalakwena": "Limpopo", "Thaba Chweu": "Mpumalanga", "Prince Albert": "Western Cape",
-    "KwaDukuza": "KwaZulu-Natal", "Albert Luthuli": "Mpumalanga", "City of Mbombela": "Mpumalanga",
-    "City of Matlosana": "North West", "Emalahleni (MP)": "Mpumalanga", "O R Tambo": "Eastern Cape",
-    "Vhembe": "Limpopo", "Bushbuckridge": "Mpumalanga", "J B Marks": "Free State", "Greater Tzaneen": "Limpopo",
-    "Mopani": "Limpopo", "Ngaka Modiri Molema": "North West", "Dr J.S. Moroka": "Mpumalanga", 
-    "Joe Gqabi": "Eastern Cape", "Harry Gwala": "KwaZulu-Natal", "Lephalale": "Limpopo", "Lekwa": "Mpumalanga",
-    "Oudtshoorn": "Western Cape", "Elias Motsoaledi": "Limpopo", "Umzinyathi": "KwaZulu-Natal", 
-    "Bela Bela": "Limpopo", "Raymond Mhlaba": "Eastern Cape", "Ga-Segonyana": "Northern Cape", 
-    "Nkangala": "Mpumalanga", "Greater Giyani": "Limpopo", "Gert Sibande": "Mpumalanga", 
-    "Winnie Madikizela-Mandela": "Eastern Cape", "Matatiele": "Eastern Cape", "Greater Letaba": "Limpopo",
-    "uMngeni": "KwaZulu-Natal", "Gamagara": "Northern Cape", "Ngquza Hills": "Eastern Cape", 
-    "Thabazimbi": "Limpopo", "Greater Kokstad": "KwaZulu-Natal", "Mbhashe": "Eastern Cape",
-    "Nketoana": "Free State", "Emakhazeni": "Mpumalanga", "Musina": "Limpopo"
-}
-
 @app.route("/")
 def dashboard():
-    if not os.path.exists("all_money.parquet"):
-        return "Data file not found. Please run prepare_money.py first."
+    # 1. Read the RAW CSV FILE directly (this bypasses the corrupted parquet file)
+    csv_path = "money_data.csv"
+    if not os.path.exists(csv_path):
+        return "money_data.csv not found. Please ensure it is in the root folder."
         
-    df = pd.read_parquet("all_money.parquet")
+    df = pd.read_csv(csv_path)
     
-    # Clean the province column dynamically
-    df["CleanProvince"] = df["demarcation.label"].map(PROVINCE_MAP).fillna("National / Other")
+    # 2. Filter to 2025
+    df = df[df["financial_year_end.year"] == 2025]
     
+    # 3. Clean the Province column
+    # Assuming your CSV has a column named 'demarcation.province' or 'Province'
+    if 'demarcation.province' in df.columns:
+        df["CleanProvince"] = df["demarcation.province"]
+    elif 'Province' in df.columns:
+        df["CleanProvince"] = df["Province"]
+    else:
+        df["CleanProvince"] = "Unknown"
+        
+    df["CleanProvince"] = df["CleanProvince"].fillna("Unknown")
     provinces = sorted(df["CleanProvince"].unique())
     
-    # Prepare the table data (adding the date column if it exists)
-    # I'm checking for common date column names in case yours is different
-    date_col = None
-    for col in ['date', 'award_date', 'tender_date', 'financial_period.period']:
-        if col in df.columns:
-            date_col = col
-            break
-            
-    cols_to_group = ["CleanProvince", "demarcation.label"]
-    if date_col:
-        cols_to_group.append(date_col)
-        
-    table_data = df.groupby(cols_to_group)["amount.sum"].sum().reset_index()
-    table_data = table_data.sort_values("amount.sum", ascending=False)
+    # 4. Prepare Table Data with Dates
+    # We look for the date column
+    date_col = 'financial_period.period' if 'financial_period.period' in df.columns else None
     
-    # Rename the date column to 'date' so the HTML can find it easily
     if date_col:
+        table_data = df.groupby(["CleanProvince", "demarcation.label", date_col])["amount.sum"].sum().reset_index()
         table_data = table_data.rename(columns={date_col: 'date'})
     else:
-        table_data['date'] = "N/A"
+        table_data = df.groupby(["CleanProvince", "demarcation.label"])["amount.sum"].sum().reset_index()
+        table_data['date'] = "2025"
         
+    table_data = table_data.sort_values("amount.sum", ascending=False)
     rows = table_data.to_dict('records')
     
+    # 5. Prepare JS Data (For charts)
+    # Using 'item.label' as the category if 'category' doesn't exist
     cat_col = 'category' if 'category' in df.columns else 'item.label'
+    if cat_col not in df.columns:
+        df['Category'] = 'Uncategorized'
+        cat_col = 'Category'
+        
     js_data = df[["CleanProvince", "demarcation.label", cat_col]].copy()
     js_data.columns = ["Province", "Buyer", "Category"]
     

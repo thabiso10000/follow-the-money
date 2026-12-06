@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RSA Procurement Dashboard</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fc; margin: 0; padding: 20px; color: #5a5c69; }
         .container { max-width: 1200px; margin: auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
@@ -128,13 +127,15 @@
             }
 
             document.getElementById("totalTenders").innerText = filteredData.length;
+            
+            // FIXED LOGIC: Count provincial vs municipal properly
             let muniCount = 0;
             let provCount = 0;
 
             filteredData.forEach(item => {
                 const buyerName = item.Buyer.toLowerCase();
-                // If it has a hyphen (like "Gauteng - Health"), it's provincial
-                if (buyerName.includes(' - ') || buyerName.includes('department') || buyerName.includes('treasury') || buyerName.includes('eskom')) {
+                // Provincial departments usually have a hyphen, or are explicitly named 'Department'
+                if (buyerName.includes(' - ') || buyerName.includes('department') || buyerName.includes('treasury') || buyerName.includes('eskom') || buyerName.includes('national')) {
                     provCount++;
                 } else {
                     muniCount++;
