@@ -80,7 +80,7 @@
                 <div class="value" id="muniTenders">0</div>
             </div>
             <div class="stat-card">
-                <h4>Provincial Tenders</h4>
+                <h4>Provincial / National</h4>
                 <div class="value" id="provTenders">0</div>
             </div>
         </div>
@@ -114,8 +114,8 @@
             </thead>
             <tbody id="dashboardTable">
                 {% for row in data.rows %}
-                <tr data-province="{{ row.Province }}">
-                    <td>{{ row.Province }}</td>
+                <tr data-province="{{ row.CleanProvince }}">
+                    <td>{{ row.CleanProvince }}</td>
                     <td class="searchable">{{ row['demarcation.label'] }}</td>
                     <td>R {{ "{:,.2f}".format(row['amount.sum']) }}</td>
                 </tr>
@@ -142,7 +142,7 @@
                 filteredData = allData.filter(item => item.Province === selectedProvince);
             }
 
-                        // Update Stats
+            // Update Stats
             document.getElementById("totalTenders").innerText = filteredData.length;
             
             let muniCount = 0;
@@ -151,13 +151,11 @@
             filteredData.forEach(item => {
                 const buyerName = item.Buyer.toLowerCase();
                 
-                // Provincial departments usually have a hyphen (e.g., "Free State - Health") 
-                // or words like "department", "provincial", "treasury", "eskom" (national).
-                // Municipalities are usually just the town name.
-                
-                if (buyerName.includes(' - ') || buyerName.includes('department') || buyerName.includes('treasury') || buyerName.includes('provincial')) {
+                // Provincial departments have a hyphen (e.g., "Gauteng - Health") or "department" or "treasury"
+                if (buyerName.includes(' - ') || buyerName.includes('department') || buyerName.includes('treasury')) {
                     provCount++;
                 } else {
+                    // Everything else is a municipality
                     muniCount++;
                 }
             });
@@ -177,7 +175,6 @@
             // Prepare Data for Pie Chart
             const catCounts = {};
             filteredData.forEach(item => {
-                // Force the category to be capitalized and clean
                 let cat = item.Category ? item.Category.toString().toLowerCase() : "not specified";
                 catCounts[cat] = (catCounts[cat] || 0) + 1;
             });
@@ -217,8 +214,6 @@
                     labels: Object.keys(catCounts),
                     datasets: [{
                         data: Object.values(catCounts),
-                        // Force the specific colors from your screenshot:
-                        // Green, Teal, Yellow, Red, Gray
                         backgroundColor: ['#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796'],
                         borderWidth: 0
                     }]
@@ -227,12 +222,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     cutout: '65%',
-                    plugins: { 
-                        legend: { 
-                            position: 'top',
-                            labels: { font: { size: 14 } }
-                        } 
-                    }
+                    plugins: { legend: { position: 'top', labels: { font: { size: 14 } } } }
                 }
             });
 
