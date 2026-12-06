@@ -6,47 +6,34 @@ app = Flask(__name__)
 
 @app.route("/")
 def dashboard():
-    # 1. Read the RAW CSV FILE directly (this bypasses the corrupted parquet file)
-    csv_path = "money_data.csv"
-    if not os.path.exists(csv_path):
-        return "money_data.csv not found. Please ensure it is in the root folder."
+    # Go back to the parquet file which IS on Render
+    file_path = "all_money.parquet"
+    if not os.path.exists(file_path):
+        return "Data file not found. Please run prepare_money.py first."
         
-    df = pd.read_csv(csv_path)
+    df = pd.read_parquet(file_path)
     
-    # 2. Filter to 2025
-    df = df[df["financial_year_end.year"] == 2025]
-    
-    # 3. Clean the Province column
-    # Assuming your CSV has a column named 'demarcation.province' or 'Province'
-    if 'demarcation.province' in df.columns:
-        df["CleanProvince"] = df["demarcation.province"]
-    elif 'Province' in df.columns:
-        df["CleanProvince"] = df["Province"]
+    # Use the Province column that is already in the data. 
+    # If it doesn't exist, fall back to a generic name.
+    if "Province" in df.columns:
+        df["CleanProvince"] = df["Province"].fillna("Unknown")
     else:
         df["CleanProvince"] = "Unknown"
         
-    df["CleanProvince"] = df["CleanProvince"].fillna("Unknown")
     provinces = sorted(df["CleanProvince"].unique())
     
-    # 4. Prepare Table Data with Dates
-    # We look for the date column
-    date_col = 'financial_period.period' if 'financial_period.period' in df.columns else None
-    
-    if date_col:
-        table_data = df.groupby(["CleanProvince", "demarcation.label", date_col])["amount.sum"].sum().reset_index()
-        table_data = table_data.rename(columns={date_col: 'date'})
-    else:
-        table_data = df.groupby(["CleanProvince", "demarcation.label"])["amount.sum"].sum().reset_index()
-        table_data['date'] = "2025"
-        
+    # Group data for the table
+    table_data = df.groupby(["CleanProvince", "demarcation.label"])["amount.sum"].sum().reset_index()
     table_data = table_data.sort_values("amount.sum", ascending=False)
+    
+    # Add a dummy date just in case the column doesn't exist, to prevent crashes
+    table_data['date'] = "2025" 
     rows = table_data.to_dict('records')
     
-    # 5. Prepare JS Data (For charts)
-    # Using 'item.label' as the category if 'category' doesn't exist
+    # Prepare JS Data
     cat_col = 'category' if 'category' in df.columns else 'item.label'
     if cat_col not in df.columns:
-        df['Category'] = 'Uncategorized'
+        df['Category'] = 'General'
         cat_col = 'Category'
         
     js_data = df[["CleanProvince", "demarcation.label", cat_col]].copy()
