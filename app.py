@@ -1,32 +1,14 @@
 from flask import Flask, render_template, request
 import pandas as pd
-import os
 
 app = Flask(__name__)
 
 print("--- LOADING APP.PY ---")
 
-# 1. Load the MUNICIPAL tenders
-df_muni = pd.read_parquet("tenders.parquet")
-df_muni = df_muni.fillna("Not specified")
-df_muni["closing_date"] = pd.to_datetime(df_muni["closing_date"], errors="coerce").dt.strftime('%d %b %Y').fillna("Not specified")
-if "status" not in df_muni.columns:
-    df_muni["status"] = "Not specified"
-
-    # Load NATIONAL/PROVINCIAL tenders and combine
-df_nat = pd.read_parquet("national_tenders.parquet")
-df_nat = df_nat.fillna("Not specified")
-
-# Combine
-df = pd.concat([df_muni, df_nat], ignore_index=True)
+df = pd.read_parquet("tenders.parquet")
 df = df.fillna("Not specified")
-df = df.drop_duplicates(subset=["buyer", "title", "closing_date"], keep="first")
+df["closing_date"] = pd.to_datetime(df["closing_date"], errors="coerce").dt.strftime('%d %b %Y').fillna("Not specified")
 
-# 2. Combine
-
-
-
-# 3. Province mapping
 FS_MUNIS = [
     "Mangaung", "Xhariep", "Fezile Dabi", "Thabo Mofutsanyana", "Lejweleputswa",
     "Letsemeng", "Kopanong", "Mohokare", "Naledi", "Tokologo", "Tswelopele",
@@ -59,15 +41,15 @@ def get_province(row):
 
 df["province"] = df.apply(get_province, axis=1)
 
-# 4. Awards for the quality page
 raw_awards = pd.read_parquet("awards.parquet")
 raw_awards["amount_zar"] = pd.to_numeric(raw_awards["amount_zar"], errors="coerce")
+
 
 @app.route("/")
 def index():
     selected_province = request.args.get("province", "Free State")
     search_query = request.args.get("search", "").strip()
-
+    
     if selected_province == "All Provinces":
         filtered_df = df
     else:
@@ -102,10 +84,11 @@ def index():
         "selected_province": selected_province,
         "search_query": search_query,
         "search_results": search_results,
-        "source_note": "Data sourced from the National Treasury eTenders OCDS API."
+        "source_note": "Data sourced from the National Treasury eTenders OCDS API. Some municipalities publish on their own websites or private bulletins instead of this portal."
     }
 
     return render_template("index.html", data=dashboard_data)
+
 
 @app.route("/quality")
 def quality():
@@ -122,7 +105,9 @@ def quality():
         "rows_removed": len(raw_awards) - len(clean_awards),
         "top_suspicious": top_suspicious
     }
+
     return render_template("quality.html", data=quality_data)
+
 
 @app.route("/finance")
 def finance():
@@ -136,6 +121,7 @@ def finance():
             "amount": f"R {row['amount.sum']:,.0f}"
         })
     return render_template("finance.html", data={"finance": finance_data})
+
 
 if __name__ == "__main__":
     app.run(debug=True)
